@@ -1,0 +1,306 @@
+<?php
+// Include PHP processing from students.php
+require_once 'students.php';
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="Style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Attendance</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+  <div>
+    <div>
+        <ul>
+         <li><a href="default.asp">Home</a></li>
+         <li><a href="Att List.asp">Attendance List</a></li>
+         <li><a href="Add student.asp">Add Student</a></li>
+         <li><a href="Reports.asp"> Reports</a></li>
+         <li><a href="Logout.asp">Logout</a></li>
+        </ul>
+    </div>
+    
+    <!-- Student Management Forms from students.php -->
+    <?php if (isset($action) && ($action === 'add_student' || $action === 'take_attendance' || $action === '')): ?>
+    <div class="container">
+        <h1 style="text-align: center;">Student Management System</h1>
+        
+        <div class="nav-menu">
+            <a href="studentAttendance.php?action=add_student">Add Student</a>
+            <a href="studentAttendance.php?action=take_attendance">Take Attendance</a>
+            <a href="studentAttendance.php">Attendance Table</a>
+        </div>
+
+        <?php if (isset($message) && $message): ?>
+            <div class="message <?php echo isset($messageType) ? $messageType : ''; ?>">
+                <?php echo htmlspecialchars($message); ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if (isset($action) && ($action === 'add_student' || $action === '')): ?>
+            <!-- Exercise 1: Add Student Form -->
+            <div class="form-section">
+                <h2>Exercise 1: Add New Student</h2>
+                <form method="POST" action="?action=add_student">
+                    <div class="form-group">
+                        <label for="student_id">Student ID:</label>
+                        <input type="text" id="student_id" name="student_id" required 
+                               pattern="\d+" title="Student ID must contain only numbers">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="name">Name:</label>
+                        <input type="text" id="name" name="name" required 
+                               pattern="[a-zA-Z\s]+" title="Name must contain only letters and spaces">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="group">Group:</label>
+                        <input type="text" id="group" name="group" required>
+                    </div>
+                    
+                    <button type="submit" class="btn">Add Student</button>
+                </form>
+            </div>
+        <?php endif; ?>
+
+        <?php if (isset($action) && $action === 'take_attendance'): ?>
+            <!-- Exercise 2: Take Attendance Form -->
+            <div class="form-section">
+                <h2>Exercise 2: Take Attendance</h2>
+                <p><strong>Date:</strong> <?php echo date('Y-m-d'); ?></p>
+                
+                <?php if (empty($students)): ?>
+                    <p>No students found. Please add students first.</p>
+                    <a href="?action=add_student" class="btn">Add Student</a>
+                <?php else: ?>
+                    <form method="POST" action="?action=take_attendance">
+                        <div class="student-list">
+                            <?php foreach ($students as $student): ?>
+                                <div class="student-item">
+                                    <strong><?php echo htmlspecialchars($student['name']); ?></strong> 
+                                    (ID: <?php echo htmlspecialchars($student['student_id']); ?>) 
+                                    - Group: <?php echo htmlspecialchars($student['group']); ?>
+                                    <br>
+                                    <label>
+                                        <input type="radio" name="attendance[<?php echo htmlspecialchars($student['student_id']); ?>]" 
+                                               value="present" required> Present
+                                    </label>
+                                    <label>
+                                        <input type="radio" name="attendance[<?php echo htmlspecialchars($student['student_id']); ?>]" 
+                                               value="absent" required> Absent
+                                    </label>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                        
+                        <button type="submit" class="btn">Submit Attendance</button>
+                    </form>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if (isset($action) && $action === ''): ?>
+            <!-- Default view: Show existing students -->
+            <div class="form-section">
+                <h2>Existing Students</h2>
+                <?php if (empty($students)): ?>
+                    <p>No students found. Add a student to get started.</p>
+                <?php else: ?>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr>
+                                <th style="border: 1px solid #ddd; padding: 8px; background-color: #222; color: white;">Student ID</th>
+                                <th style="border: 1px solid #ddd; padding: 8px; background-color: #222; color: white;">Name</th>
+                                <th style="border: 1px solid #ddd; padding: 8px; background-color: #222; color: white;">Group</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($students as $student): ?>
+                                <tr>
+                                    <td style="border: 1px solid #ddd; padding: 8px;"><?php echo htmlspecialchars($student['student_id']); ?></td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;"><?php echo htmlspecialchars($student['name']); ?></td>
+                                    <td style="border: 1px solid #ddd; padding: 8px;"><?php echo htmlspecialchars($student['group']); ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
+    </div>
+    <?php endif; ?>
+    <div style="margin: 20px auto; width: 80%; text-align: center;">
+        <label for="searchInput" style="display: block; margin-bottom: 10px; font-weight: bold;">Search by Name:</label>
+        <input type="text" id="searchInput" placeholder="Enter name to search..." style="width: 300px; padding: 8px; margin-bottom: 15px;">
+    </div>
+    <div>
+    <h2>Attendance Table</h2>
+    <div style="text-align: center; margin: 20px;">
+        <button id="sortAbsencesBtn" class="action-btn">Sort by Absences (Ascending)</button>
+        <button id="sortParticipationBtn" class="action-btn">Sort by Participation (Descending)</button>
+        <button id="showReportBtn" class="action-btn">Show Report</button>
+        <button id="highlightExcellentBtn" class="action-btn">Highlight Excellent Students</button>
+        <button id="resetColorsBtn" class="action-btn">Reset Colors</button>
+    </div>
+      <table id="attendanceTable">
+        <tr>
+            <th>Last Name</th>
+            <th>First Name</th>
+            <th colspan="2">S1</th>
+            <th colspan="2">S2</th>
+            <th colspan="2">S3</th>
+            <th colspan="2">S4</th>
+            <th colspan="2">S5</th>
+            <th colspan="2">S6</th>
+            <th>Absences</th>
+            <th>Participation</th>
+            <th>Message</th>
+        </tr>
+        <tr>
+            <th></th>
+            <th></th>
+            <th>P</th>
+            <th>Pa</th>
+            <th>P</th>
+            <th>Pa</th>
+            <th>P</th>
+            <th>Pa</th>
+            <th>P</th>
+            <th>Pa</th>
+            <th>P</th>
+            <th>Pa</th>
+            <th>P</th>
+            <th>Pa</th>
+            <th></th>
+            <th></th>
+            <th></th>
+        </tr>
+        
+        <tr data-student="1">
+            <td>Ahmed</td>
+            <td>Sara</td>
+            <td><input type="checkbox" class="present" data-session="1"></td>
+            <td><input type="checkbox" class="participate" data-session="1"></td>
+            <td><input type="checkbox" class="present" data-session="2" checked></td>
+            <td><input type="checkbox" class="participate" data-session="2" checked></td>
+            <td><input type="checkbox" class="present" data-session="3"></td>
+            <td><input type="checkbox" class="participate" data-session="3"></td>
+            <td><input type="checkbox" class="present" data-session="4"></td>
+            <td><input type="checkbox" class="participate" data-session="4"></td>
+            <td><input type="checkbox" class="present" data-session="5"></td>
+            <td><input type="checkbox" class="participate" data-session="5"></td>
+            <td><input type="checkbox" class="present" data-session="6"></td>
+            <td><input type="checkbox" class="participate" data-session="6"></td>
+            <td class="absences">0</td>
+            <td class="participation">0</td>
+            <td class="message"></td>
+        </tr>
+        
+        <tr data-student="2">
+            <td>Yacine</td>
+            <td>Ali</td>
+            <td><input type="checkbox" class="present" data-session="1" checked></td>
+            <td><input type="checkbox" class="participate" data-session="1"></td>
+            <td><input type="checkbox" class="present" data-session="2"></td>
+            <td><input type="checkbox" class="participate" data-session="2"></td>
+            <td><input type="checkbox" class="present" data-session="3" checked></td>
+            <td><input type="checkbox" class="participate" data-session="3" checked></td>
+            <td><input type="checkbox" class="present" data-session="4" checked></td>
+            <td><input type="checkbox" class="participate" data-session="4" checked></td>
+            <td><input type="checkbox" class="present" data-session="5" checked></td>
+            <td><input type="checkbox" class="participate" data-session="5" checked></td>
+            <td><input type="checkbox" class="present" data-session="6" checked></td>
+            <td><input type="checkbox" class="participate" data-session="6" checked></td>
+            <td class="absences">0</td>
+            <td class="participation">0</td>
+            <td class="message"></td>
+        </tr>
+        
+        <tr data-student="3">
+            <td>Houcine</td>
+            <td>Rania</td>
+            <td><input type="checkbox" class="present" data-session="1" checked></td>
+            <td><input type="checkbox" class="participate" data-session="1" checked></td>
+            <td><input type="checkbox" class="present" data-session="2"></td>
+            <td><input type="checkbox" class="participate" data-session="2"></td>
+            <td><input type="checkbox" class="present" data-session="3" checked></td>
+            <td><input type="checkbox" class="participate" data-session="3" checked></td>
+            <td><input type="checkbox" class="present" data-session="4"></td>
+            <td><input type="checkbox" class="participate" data-session="4"></td>
+            <td><input type="checkbox" class="present" data-session="5"></td>
+            <td><input type="checkbox" class="participate" data-session="5"></td>
+            <td><input type="checkbox" class="present" data-session="6"></td>
+            <td><input type="checkbox" class="participate" data-session="6"></td>
+            <td class="absences">0</td>
+            <td class="participation">0</td>
+            <td class="message"></td>
+        </tr>
+    </table>
+    <div id="sortStatusMessage" style="text-align: center; margin: 15px 0; font-style: italic; color: #666; min-height: 25px;"></div>
+    </div>
+    <div id="reportSection" style="display: none; margin: 20px auto; width: 90%;">
+        <h2>Attendance Report</h2>
+        <div id="reportChart" style="display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; margin: 20px 0;">
+            <div class="donut-chart-container">
+                <svg class="donut-chart" width="200" height="200" viewBox="0 0 200 200">
+                    <circle class="donut-background" cx="100" cy="100" r="80" fill="none" stroke="#e0e0e0" stroke-width="30"></circle>
+                    <circle class="donut-segment" id="totalDonut" cx="100" cy="100" r="80" fill="none" stroke="#4CAF50" stroke-width="30" stroke-dasharray="0 502" stroke-dashoffset="0" transform="rotate(-90 100 100)"></circle>
+                    <text x="100" y="95" text-anchor="middle" font-size="18" font-weight="bold" fill="#333">Total</text>
+                    <text x="100" y="115" text-anchor="middle" font-size="16" fill="#333" id="totalStudentsValue">0</text>
+                </svg>
+                <div class="chart-label">Total Students</div>
+            </div>
+            <div class="donut-chart-container">
+                <svg class="donut-chart" width="200" height="200" viewBox="0 0 200 200">
+                    <circle class="donut-background" cx="100" cy="100" r="80" fill="none" stroke="#e0e0e0" stroke-width="30"></circle>
+                    <circle class="donut-segment" id="presentDonut" cx="100" cy="100" r="80" fill="none" stroke="#2196F3" stroke-width="30" stroke-dasharray="0 502" stroke-dashoffset="0" transform="rotate(-90 100 100)"></circle>
+                    <text x="100" y="95" text-anchor="middle" font-size="18" font-weight="bold" fill="#333">Present</text>
+                    <text x="100" y="115" text-anchor="middle" font-size="16" fill="#333" id="presentStudentsValue">0</text>
+                </svg>
+                <div class="chart-label">Present Students</div>
+            </div>
+            <div class="donut-chart-container">
+                <svg class="donut-chart" width="200" height="200" viewBox="0 0 200 200">
+                    <circle class="donut-background" cx="100" cy="100" r="80" fill="none" stroke="#e0e0e0" stroke-width="30"></circle>
+                    <circle class="donut-segment" id="participatedDonut" cx="100" cy="100" r="80" fill="none" stroke="#FF9800" stroke-width="30" stroke-dasharray="0 502" stroke-dashoffset="0" transform="rotate(-90 100 100)"></circle>
+                    <text x="100" y="95" text-anchor="middle" font-size="18" font-weight="bold" fill="#333">Participated</text>
+                    <text x="100" y="115" text-anchor="middle" font-size="16" fill="#333" id="participatedStudentsValue">0</text>
+                </svg>
+                <div class="chart-label">Participated Students</div>
+            </div>
+        </div>
+    </div>
+    <div>
+      <h2>Add New Student</h2>
+
+      <form action="#" method="post" id="studentForm">
+      <label for="id">Student ID</label>
+      <input type="text" id="id" name="id">
+      <span class="error" id="idError"></span>
+
+      <label for="lname">Last Name</label>
+      <input type="text" id="lname" name="lname">
+      <span class="error" id="lnameError"></span>
+
+      <label for="fname">First Name</label>
+      <input type="text" id="fname" name="fname">
+      <span class="error" id="fnameError"></span>
+
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email">
+      <span class="error" id="emailError"></span>
+
+      <button id="SB" type="submit">Submit</button>
+</form>
+
+
+    </div>
+  </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
